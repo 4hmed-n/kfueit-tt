@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KFUEIT Timetable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#f4f6f3;--ink:#14212b;--mute:#5b6b75;--line:#d9e0dc;--card:#fff;--accent:#1d7a55;--on:#fff;--tint:#e1f1e8;--tl:#a9d3bd;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1714;--ink:#e6eeea;--mute:#8fa39a;--line:#253530;--card:#15211d;--accent:#46c08a;--on:#06150e;--tint:#173229;--tl:#2b5a47;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1714;--ink:#e6eeea;--mute:#8fa39a;--line:#253530;--card:#15211d;--accent:#46c08a;--on:#06150e;--tint:#173229;--tl:#2b5a47;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding-left:20px;padding-right:20px}
+header{padding-top:28px;padding-bottom:6px}
+h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tb{font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;cursor:pointer;display:flex;line-height:0}
+header p{margin:8px 0 0;color:var(--mute)}
+main{padding-top:14px;padding-bottom:48px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-weight:500;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
+#q{width:100%;max-width:520px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.ctl label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:13px}
+.btn{font:inherit;font-weight:700;background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+h2{font-size:20px;margin:22px 0 10px}
+h2 small,h3 small{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
+h3{font-size:16px;margin:20px 0 8px}
+.empty,.sum{color:var(--mute);margin:20px 0}
+.sum{color:var(--ink);font-weight:500}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.g{display:grid;min-width:780px;grid-template-rows:auto repeat(6,minmax(96px,auto))}
+.dh{padding:10px 8px;text-align:center;font-weight:700;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.tl{padding:8px 8px 0 0;text-align:right;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.bg{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.grp{display:flex;flex-direction:column;gap:4px;padding:4px;min-width:0}
+.gt{font-size:12px;font-weight:700;padding:2px 3px 0}
+.in{padding:6px 8px;border-radius:6px;background:var(--tint);border:1px solid var(--tl);font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.in b{display:block;font-size:12.5px}
+.in span{display:block;color:var(--mute);margin-top:2px}
+.rooms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.rooms li{padding:8px 11px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.by{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink);font-weight:500}
+.by a{display:flex;color:var(--ink);line-height:0}
+.by a:hover{color:var(--accent)}
+footer{max-width:1100px;margin:auto;padding:0 20px 30px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>KFUEIT Timetable</h1><button id="theme" class="tb" type="button"></button></div>
+  <p>Class, teacher, course and room timetables, plus a finder for empty rooms. Synced on <span id="upd"></span>.</p>
+</header>
+<main>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="class">Class</button>
+    <button role="tab" data-t="teacher">Teacher</button>
+    <button role="tab" data-t="course">Course</button>
+    <button role="tab" data-t="room">Room</button>
+    <button role="tab" data-t="free">Free rooms</button>
+  </nav>
+  <div id="sp">
+    <input id="q" type="search" list="dl" autocomplete="off" aria-label="Search">
+    <datalist id="dl"></datalist>
+  </div>
+  <div id="fp" hidden>
+    <div class="ctl">
+      <label>Day<select id="day"></select></label>
+      <label>Time slot<select id="slot"></select></label>
+      <label>Filter rooms<input id="bq" placeholder="e.g. TB or Lab"></label>
+      <button class="btn" id="now" type="button">Use current time</button>
+    </div>
+  </div>
+  <div id="out"></div>
+</main>
+<footer>
+  Data comes from the KFUEIT LMS timetable. Check with your department for last-minute changes.
+  <div class="by">Made by Muhammad Ahmed
+    <a href="https://github.com/4hmed-n" target="_blank" rel="noopener" aria-label="Muhammad Ahmed on GitHub" title="GitHub profile">
+      <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script src="timetable.js"></script>
+<script>
+const $=s=>document.querySelector(s),root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const ICON={
+  sun:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'};
+const paint=()=>{const b=$('#theme'),d=isDark();b.innerHTML=d?ICON.sun:ICON.moon;b.title=b.ariaLabel=d?'Switch to light mode':'Switch to dark mode'};
+$('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}paint()};
+paint();
+const TT=window.TT;
+if(!TT){$('main').innerHTML='<p class="empty">Timetable data not found. Make sure timetable.js is in the same folder as index.html.</p>';throw new Error('timetable.js missing')}
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const L=TT.l.map(r=>({c:r[0],d:r[1],s:r[2],e:r[3],k:r[4],t:r[5],r:r[6]}));
+const R=TT.r,code=r=>r.split('-')[0];
+const NAMES={class:TT.c,teacher:TT.t,course:TT.k,room:R};
+const PH={class:'Search class, e.g. BS-COSC-5A',teacher:'Search teacher name',course:'Search course code or name',room:'Search room, e.g. TB.1.11R'};
+const EMPTY={class:'Pick a class to see its week.',teacher:'Pick a teacher to see their week.',course:'Pick a course to see which classes take it.',room:'Pick a room to see when it is in use.'};
+const T0=540;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let tab='class';
+$('#upd').textContent=TT.u;
+
+/* weekly grid */
+function lay(list){
+  list.sort((a,b)=>a.s-b.s||b.e-a.e);
+  const cs=[];let end=0;
+  for(const x of list){if(!cs.length||x.s>=end){cs.push([]);end=0}cs[cs.length-1].push(x);end=Math.max(end,x.e)}
+  for(const c of cs){const ln=[];for(const x of c){let i=ln.findIndex(v=>v<=x.s);if(i<0)i=ln.length;ln[i]=x.e;x.lane=i}for(const x of c)x.n=ln.length}
+}
+/* same course, teacher, room and time = one lecture shared by several sections */
+function merge(rows){
+  const m=new Map();
+  for(const x of rows){
+    const k=[x.d,x.s,x.e,x.r,x.t.join('|'),x.k.join('|')].join('~');
+    let o=m.get(k);
+    if(!o){o={d:x.d,s:x.s,e:x.e,r:x.r,t:x.t,k:x.k,c:[]};m.set(k,o)}
+    if(!o.c.includes(x.c))o.c.push(x.c);
+  }
+  return [...m.values()];
+}
+/* BS-DASC-7A, BS-DASC-7B -> BS-DASC-7A, 7B */
+function fmtCls(a){
+  let pre='';
+  return a.map(n=>{const i=n.lastIndexOf('-'),p=i>0?n.slice(0,i+1):'',r=p&&p===pre?n.slice(i+1):n;pre=p;return r}).join(', ');
+}
+function card(o){
+  const crs=o.k.map(i=>TT.k[i]).join(' / '),tch=o.t.map(i=>TT.t[i]).join(' / ');
+  const cls=fmtCls(o.c.map(i=>TT.c[i]).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))),rm=R[o.r];
+  const p={class:[crs,tch,rm],teacher:[crs,cls,rm],course:[cls,tch,rm],room:[crs,cls,tch]}[tab];
+  return '<div class="in" title="'+esc(p.join('\n'))+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span><span>'+esc(p[2])+'</span></div>';
+}
+function grid(items){
+  const days=[0,1,2,3,4];
+  if(items.some(x=>x.d===5))days.push(5);
+  if(items.some(x=>x.d===6))days.push(6);
+  let col=2,tpl='56px',head='',bg='',body='';
+  for(const d of days){
+    const g=new Map();
+    for(const o of items.filter(x=>x.d===d)){const k=o.s+'-'+o.e;if(!g.has(k))g.set(k,{s:o.s,e:o.e,it:[]});g.get(k).it.push(o)}
+    const gl=[...g.values()];lay(gl);
+    const dn=Math.max(1,...gl.map(x=>x.n));
+    tpl+=(' minmax(0,'+1/dn+'fr)').repeat(dn);
+    head+='<div class="dh" style="grid-area:1/'+col+'/2/span '+dn+'">'+DAYS[d]+'</div>';
+    for(let r=0;r<6;r++)for(let c=0;c<dn;c++)bg+='<div class="bg" style="grid-area:'+(r+2)+'/'+(col+c)+'"></div>';
+    for(const x of gl){
+      const a=Math.floor(x.lane*dn/x.n),b=Math.floor((x.lane+1)*dn/x.n);
+      body+='<div class="grp" style="grid-row:'+(2+(x.s-T0)/90)+'/span '+(x.e-x.s)/90+';grid-column:'+(col+a)+'/span '+(b-a)+'"><div class="gt">'+hm(x.s)+' - '+hm(x.e)+'</div>'+x.it.map(card).join('')+'</div>';
+    }
+    col+=dn;
+  }
+  const tl=[0,1,2,3,4,5].map(i=>'<div class="tl" style="grid-area:'+(i+2)+'/1">'+hm(T0+i*90)+'</div>').join('');
+  return '<div class="wrap"><div class="g" style="grid-template-columns:'+tpl+'"><div class="dh" style="grid-area:1/1"></div>'+head+tl+bg+body+'</div></div>';
+}
+function show(name){
+  const i=NAMES[tab].indexOf(name);
+  if(i<0)return false;
+  const f={class:x=>x.c===i,teacher:x=>x.t.includes(i),course:x=>x.k.includes(i),room:x=>x.r===i}[tab];
+  const items=merge(L.filter(f));
+  $('#out').innerHTML='<h2>'+esc(name)+'<small>'+items.length+' lecture'+(items.length==1?'':'s')+'</small></h2>'+(items.length?grid(items):'<p class="empty">No lectures found this semester.</p>');
+  return true;
+}
+
+/* free rooms */
+const SL=[];
+for(let i=0;i<6;i++)SL.push([T0+i*90,T0+i*90+90]);
+for(let i=0;i<5;i++)SL.push([T0+i*90,T0+i*90+180]);
+const opt=(s,i)=>'<option value="'+i+'">'+hm(s[0])+' - '+hm(s[1])+'</option>';
+$('#day').innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join('');
+$('#slot').innerHTML='<optgroup label="1.5-hour slots">'+SL.slice(0,6).map((s,i)=>opt(s,i)).join('')+'</optgroup><optgroup label="3-hour slots">'+SL.slice(6).map((s,i)=>opt(s,i+6)).join('')+'</optgroup>';
+function free(){
+  const d=+$('#day').value,[s,e]=SL[+$('#slot').value],q=$('#bq').value.trim().toLowerCase();
+  const busy=new Set(L.filter(x=>x.d===d&&x.s<e&&x.e>s).map(x=>x.r));
+  const g={};let n=0;
+  R.forEach((r,i)=>{
+    if(busy.has(i)||(q&&!r.toLowerCase().includes(q)))return;
+    const b=code(r).split(/[.\s]/)[0];(g[b]=g[b]||[]).push(r);n++;
+  });
+  let h='<p class="sum">'+n+' room'+(n==1?'':'s')+' free on '+DAYS[d]+', '+hm(s)+' - '+hm(e)+'</p>';
+  for(const b of Object.keys(g).sort())h+='<h3>'+esc(b)+'<small>'+g[b].length+'</small></h3><ul class="rooms">'+g[b].map(r=>'<li><b>'+esc(code(r))+'</b> '+esc(r.slice(code(r).length+1))+'</li>').join('')+'</ul>';
+  $('#out').innerHTML=h;
+}
+function now(){
+  const t=new Date(),m=t.getHours()*60+t.getMinutes();
+  $('#day').value=(t.getDay()+6)%7;
+  $('#slot').value=Math.max(0,Math.min(5,Math.floor((m-T0)/90)));
+  free();
+}
+
+/* tabs and events */
+function setTab(t,keep){
+  tab=t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  const f=t==='free';
+  $('#sp').hidden=f;$('#fp').hidden=!f;$('#out').innerHTML='';
+  if(f)now();
+  else{
+    $('#q').value=keep||'';$('#q').placeholder=PH[t];
+    $('#dl').innerHTML=NAMES[t].map(n=>'<option value="'+esc(n)+'">').join('');
+    if(!(keep&&show(keep)))$('#out').innerHTML='<p class="empty">'+EMPTY[t]+'</p>';
+  }
+  history.replaceState(null,'',f?'#free':'#'+t+(keep?'='+encodeURIComponent(keep):''));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+$('#q').addEventListener('input',e=>{if(show(e.target.value))history.replaceState(null,'','#'+tab+'='+encodeURIComponent(e.target.value))});
+$('#day').onchange=$('#slot').onchange=free;
+$('#bq').addEventListener('input',free);
+$('#now').onclick=now;
+
+(function(){
+  const h=decodeURIComponent(location.hash.slice(1)),i=h.indexOf('=');
+  if(h==='free')return setTab('free');
+  const t=i>0&&h.slice(0,i);
+  setTab(NAMES[t]?t:'class',NAMES[t]?h.slice(i+1):'');
+})();
+</script>
+</body>
+</html>
