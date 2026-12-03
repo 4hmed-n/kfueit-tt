@@ -32,6 +32,9 @@ input,select{font:inherit;color:var(--ink);background:var(--card);border:1px sol
 .ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 .ctl label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:13px}
 .btn{font:inherit;font-weight:700;background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:default}
 h2{font-size:20px;margin:22px 0 10px}
 h2 small,h3 small{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
 h3{font-size:16px;margin:20px 0 8px}
@@ -91,6 +94,8 @@ footer{max-width:1100px;margin:auto;padding:0 20px 30px;color:var(--mute);font-s
   </div>
 </footer>
 
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="timetable.js"></script>
 <script>
 const $=s=>document.querySelector(s),root=document.documentElement;
@@ -179,8 +184,37 @@ function show(name){
   name=NAMES[tab][i];
   const f={class:x=>x.c===i,teacher:x=>x.t.includes(i),course:x=>x.k.includes(i),room:x=>x.r===i}[tab];
   const items=merge(L.filter(f));
-  $('#out').innerHTML='<h2>'+esc(name)+'<small>'+items.length+' lecture'+(items.length==1?'':'s')+'</small></h2>'+(items.length?grid(items):'<p class="empty">No lectures found this semester.</p>');
+  cur=name;
+  $('#out').innerHTML='<div class="hd"><h2>'+esc(name)+'<small>'+items.length+' lecture'+(items.length==1?'':'s')+'</small></h2>'+(items.length?'<button class="btn sm" id="pdf" type="button">Download PDF</button>':'')+'</div>'+(items.length?grid(items):'<p class="empty">No lectures found this semester.</p>');
+  const pb=$('#pdf');if(pb)pb.onclick=pdf;
   return true;
+}
+
+/* download the shown timetable as PDF, in the currently selected theme */
+let cur='';
+async function pdf(){
+  const h=$('#out h2'),w=$('#out .wrap'),b=$('#pdf');
+  if(!h||!w||!b)return;
+  if(!window.html2canvas||!window.jspdf){alert('PDF tools are still loading. Check your connection and try again.');return}
+  const lab=b.textContent;b.disabled=true;b.textContent='Preparing...';
+  const box=document.createElement('div');
+  box.style.cssText='position:absolute;left:-99999px;top:0;width:1100px;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif';
+  const hc=h.cloneNode(true),wc=w.cloneNode(true);
+  hc.style.marginTop='0';wc.style.overflow='visible';
+  box.append(hc,wc);document.body.append(box);
+  try{
+    if(document.fonts)await document.fonts.ready;
+    const bg=getComputedStyle(document.body).backgroundColor;
+    const c=await html2canvas(box,{scale:2,backgroundColor:bg,scrollX:0,scrollY:0,windowWidth:1200,onclone:(d,el)=>{el.style.left='0'}});
+    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+    const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+    const [r,g,bl]=bg.match(/\d+/g).map(Number);
+    doc.setFillColor(r,g,bl);doc.rect(0,0,pw,ph,'F');
+    const k=Math.min(pw/c.width,ph/c.height),iw=c.width*k,ih=c.height*k;
+    doc.addImage(c.toDataURL('image/png'),'PNG',(pw-iw)/2,0,iw,ih,undefined,'FAST');
+    doc.save(cur.replace(/[^\w.-]+/g,'_')+'_timetable.pdf');
+  }catch(err){console.error(err);alert('Could not create the PDF.')}
+  box.remove();b.disabled=false;b.textContent=lab;
 }
 
 /* free rooms */
