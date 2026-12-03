@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KFUEIT Timetable</title>
+<meta name="description" content="KFUEIT timetable: class, teacher, course and room schedules, plus a free-room finder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
@@ -165,9 +166,17 @@ function grid(items){
   const tl=[0,1,2,3,4,5].map(i=>'<div class="tl" style="grid-area:'+(i+2)+'/1">'+hm(T0+i*90)+'</div>').join('');
   return '<div class="wrap"><div class="g" style="grid-template-columns:'+tpl+'"><div class="dh" style="grid-area:1/1"></div>'+head+tl+bg+body+'</div></div>';
 }
+function find(q){
+  q=q.trim().toLowerCase();
+  if(!q)return -1;
+  const a=NAMES[tab];
+  const i=a.findIndex(n=>n.toLowerCase()===q);
+  return i<0?a.findIndex(n=>n.toLowerCase().includes(q)):i;
+}
 function show(name){
-  const i=NAMES[tab].indexOf(name);
+  const i=find(name);
   if(i<0)return false;
+  name=NAMES[tab][i];
   const f={class:x=>x.c===i,teacher:x=>x.t.includes(i),course:x=>x.k.includes(i),room:x=>x.r===i}[tab];
   const items=merge(L.filter(f));
   $('#out').innerHTML='<h2>'+esc(name)+'<small>'+items.length+' lecture'+(items.length==1?'':'s')+'</small></h2>'+(items.length?grid(items):'<p class="empty">No lectures found this semester.</p>');
