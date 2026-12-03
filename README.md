@@ -2,7 +2,7 @@
 
 Timetable viewer for KFUEIT. Look up schedules by class, teacher, course or room, or find which rooms are empty at a given time.
 
-Live: https://4hmed-n.github.io/KFUEIT-TT/
+Live: https://4hmed-n.github.io/kfueit-tt/
 
 ## Views
 
