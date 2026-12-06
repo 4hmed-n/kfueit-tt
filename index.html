@@ -226,10 +226,14 @@ $('#day').innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join
 $('#slot').innerHTML='<optgroup label="1.5-hour slots">'+SL.slice(0,6).map((s,i)=>opt(s,i)).join('')+'</optgroup><optgroup label="3-hour slots">'+SL.slice(6).map((s,i)=>opt(s,i+6)).join('')+'</optgroup>';
 function free(){
   const d=+$('#day').value,[s,e]=SL[+$('#slot').value],q=$('#bq').value.trim().toLowerCase();
-  const busy=new Set(L.filter(x=>x.d===d&&x.s<e&&x.e>s).map(x=>x.r));
-  const g={};let n=0;
-  R.forEach((r,i)=>{
-    if(busy.has(i)||(q&&!r.toLowerCase().includes(q)))return;
+  const rc=r=>r.split('+').map(p=>p.split('-')[0].replace(/\s+/g,'').toUpperCase());
+  const busy=new Set(L.filter(x=>x.d===d&&x.s<e&&x.e>s).flatMap(x=>rc(R[x.r])));
+  const seen=new Set(),g={};let n=0;
+  R.forEach(r=>{
+    if(r.includes('+')||(q&&!r.toLowerCase().includes(q)))return;
+    const c=rc(r)[0];
+    if(busy.has(c)||seen.has(c))return;
+    seen.add(c);
     const b=code(r).split(/[.\s]/)[0];(g[b]=g[b]||[]).push(r);n++;
   });
   let h='<p class="sum">'+n+' room'+(n==1?'':'s')+' free on '+DAYS[d]+', '+hm(s)+' - '+hm(e)+'</p>';
