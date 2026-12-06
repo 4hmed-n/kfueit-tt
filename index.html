@@ -46,8 +46,9 @@ h3{font-size:16px;margin:20px 0 8px}
 .tl{padding:8px 8px 0 0;text-align:right;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 .bg{border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .grp{display:flex;flex-direction:column;gap:4px;padding:4px;min-width:0}
+.cards{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 .gt{font-size:12px;font-weight:700;padding:2px 3px 0}
-.in{flex:1 1 auto;padding:6px 8px;border-radius:6px;background:var(--tint);border:1px solid var(--tl);font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.in{flex:1 1 80px;min-width:0;padding:6px 8px;border-radius:6px;background:var(--tint);border:1px solid var(--tl);font-size:12px;line-height:1.3;overflow-wrap:anywhere}
 .in b{display:block;font-size:12.5px}
 .in span{display:block;color:var(--mute);margin-top:2px}
 .rooms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
@@ -153,7 +154,7 @@ function grid(items){
   const days=[0,1,2,3,4];
   if(items.some(x=>x.d===5))days.push(5);
   if(items.some(x=>x.d===6))days.push(6);
-  let col=2,tpl='56px',head='',bg='',body='';
+  let col=2,tpl='56px',head='',bg='',body='',need=0;
   for(const d of days){
     const g=new Map();
     for(const o of items.filter(x=>x.d===d)){const k=o.s+'-'+o.e;if(!g.has(k))g.set(k,{s:o.s,e:o.e,it:[]});g.get(k).it.push(o)}
@@ -164,12 +165,13 @@ function grid(items){
     for(let r=0;r<6;r++)for(let c=0;c<dn;c++)bg+='<div class="bg" style="grid-area:'+(r+2)+'/'+(col+c)+'"></div>';
     for(const x of gl){
       const a=Math.floor(x.lane*dn/x.n),b=Math.floor((x.lane+1)*dn/x.n);
-      body+='<div class="grp" style="grid-row:'+(2+(x.s-T0)/90)+'/span '+(x.e-x.s)/90+';grid-column:'+(col+a)+'/span '+(b-a)+'"><div class="gt">'+hm(x.s)+' - '+hm(x.e)+'</div>'+x.it.map(card).join('')+'</div>';
+      need=Math.max(need,(Math.min(x.it.length,2)*84+12)*dn/(b-a));
+      body+='<div class="grp" style="grid-row:'+(2+(x.s-T0)/90)+'/span '+(x.e-x.s)/90+';grid-column:'+(col+a)+'/span '+(b-a)+'"><div class="gt">'+hm(x.s)+' - '+hm(x.e)+'</div>'+'<div class="cards">'+x.it.map(card).join('')+'</div></div>';
     }
     col+=dn;
   }
   const tl=[0,1,2,3,4,5].map(i=>'<div class="tl" style="grid-area:'+(i+2)+'/1">'+hm(T0+i*90)+'</div>').join('');
-  return '<div class="wrap"><div class="g" style="grid-template-columns:'+tpl+'"><div class="dh" style="grid-area:1/1"></div>'+head+tl+bg+body+'</div></div>';
+  return '<div class="wrap"><div class="g" style="min-width:'+Math.min(1060,Math.max(780,Math.ceil(56+days.length*need)))+'px;grid-template-columns:'+tpl+'"><div class="dh" style="grid-area:1/1"></div>'+head+tl+bg+body+'</div></div>';
 }
 function find(q){
   q=q.trim().toLowerCase();
